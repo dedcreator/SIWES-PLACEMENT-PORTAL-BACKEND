@@ -1,5 +1,6 @@
 import logging
 from rest_framework import viewsets, permissions, status
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from .models import Tracking, ProgressReport
@@ -42,7 +43,7 @@ class TrackingViewSet(viewsets.ModelViewSet):
             'supervisor_name' in serializer.validated_data or
             'supervisor_email' in serializer.validated_data
         ):
-            raise permissions.PermissionDenied("Students cannot modify supervisor details or placement tracking status.")
+            raise PermissionDenied("Students cannot modify supervisor details or placement tracking status.")
         serializer.save()
     
     @action(detail=True, methods=['post'])

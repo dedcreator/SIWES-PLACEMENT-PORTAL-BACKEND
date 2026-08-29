@@ -1,5 +1,6 @@
 import logging
 from rest_framework import viewsets, permissions, status
+from rest_framework.exceptions import PermissionDenied, NotFound
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.parsers import JSONParser, MultiPartParser, FormParser
@@ -51,16 +52,16 @@ class ApplicationViewSet(viewsets.ModelViewSet):
     
     def perform_create(self, serializer):
         if self.request.user.role != 'student':
-            raise permissions.PermissionDenied("Only students can lodge applications.")
+            raise PermissionDenied("Only students can lodge applications.")
         
         student = self.request.user.student_profile
         placement = serializer.validated_data['placement']
         
         if placement.status != 'open':
-            raise permissions.PermissionDenied("This placement is no longer accepting new applications.")
+            raise PermissionDenied("This placement is no longer accepting new applications.")
             
         if placement.available_slots <= 0:
-            raise permissions.PermissionDenied("No slots are currently available for this placement.")
+            raise PermissionDenied("No slots are currently available for this placement.")
         
         application = serializer.save(student=student)
         

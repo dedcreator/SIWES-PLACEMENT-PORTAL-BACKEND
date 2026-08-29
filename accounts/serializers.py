@@ -92,7 +92,8 @@ class UserSerializer(serializers.ModelSerializer):
 
 class RegisterSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True, required=True, validators=[validate_password])
-    password2 = serializers.CharField(write_only=True, required=True)
+    password2 = serializers.CharField(write_only=True, required=False, allow_blank=True)
+    password_confirm = serializers.CharField(write_only=True, required=False, allow_blank=True)
     role = serializers.ChoiceField(choices=User.ROLE_CHOICES)
     
     # Student-specific fields
@@ -109,14 +110,15 @@ class RegisterSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = [
-            'username', 'email', 'password', 'password2', 
+            'username', 'email', 'password', 'password2', 'password_confirm',
             'first_name', 'last_name', 'role', 'phone',
             'matric_no', 'department', 'level',
             'company_name', 'industry', 'address', 'website'
         ]
 
     def validate(self, attrs):
-        if attrs['password'] != attrs.pop('password2'):
+        confirm_pass = attrs.pop('password2', None) or attrs.pop('password_confirm', None)
+        if confirm_pass and attrs['password'] != confirm_pass:
             raise serializers.ValidationError({"password": "Password fields didn't match."})
         
         # Validate role-specific fields

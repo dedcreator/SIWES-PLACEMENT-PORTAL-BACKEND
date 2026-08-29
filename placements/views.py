@@ -1,4 +1,5 @@
 from rest_framework import viewsets, permissions, filters, status
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from django_filters.rest_framework import DjangoFilterBackend
@@ -30,10 +31,10 @@ class PlacementViewSet(viewsets.ModelViewSet):
     
     def perform_create(self, serializer):
         if not self.request.user.is_authenticated:
-            raise permissions.PermissionDenied("Authentication required")
+            raise PermissionDenied("Authentication required")
         
         if self.request.user.role not in ['company', 'coordinator']:
-            raise permissions.PermissionDenied("Only companies or coordinators can create placements")
+            raise PermissionDenied("Only companies or coordinators can create placements")
         
         try:
             company = self.request.user.company_profile
@@ -47,13 +48,13 @@ class PlacementViewSet(viewsets.ModelViewSet):
         user = self.request.user
         instance = self.get_object()
         if user.role != 'coordinator' and instance.company.user != user:
-            raise permissions.PermissionDenied("You do not have permission to modify this placement.")
+            raise PermissionDenied("You do not have permission to modify this placement.")
         serializer.save()
 
     def perform_destroy(self, instance):
         user = self.request.user
         if user.role != 'coordinator' and instance.company.user != user:
-            raise permissions.PermissionDenied("You do not have permission to delete this placement.")
+            raise PermissionDenied("You do not have permission to delete this placement.")
         instance.delete()
     
     @action(detail=False, methods=['get'])

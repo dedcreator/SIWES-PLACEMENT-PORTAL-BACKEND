@@ -40,6 +40,13 @@ class Conversation(models.Model):
         return last_msg.timestamp if last_msg else self.created_at
 
 class Message(models.Model):
+    MESSAGE_TYPES = [
+        ('standard', 'Standard Dispatch'),
+        ('interview_notice', 'Interview Notice'),
+        ('document', 'Document Attachment'),
+        ('announcement', 'Official Memo'),
+    ]
+
     conversation = models.ForeignKey(
         Conversation, 
         on_delete=models.CASCADE, 
@@ -47,6 +54,10 @@ class Message(models.Model):
     )
     sender = models.ForeignKey(User, on_delete=models.CASCADE)
     content = models.TextField()
+    message_type = models.CharField(max_length=30, choices=MESSAGE_TYPES, default='standard')
+    attachment = models.FileField(upload_to='message_attachments/', null=True, blank=True)
+    attachment_name = models.CharField(max_length=255, null=True, blank=True)
+    attachment_size = models.IntegerField(null=True, blank=True)
     is_read = models.BooleanField(default=False)
     timestamp = models.DateTimeField(auto_now_add=True)
     

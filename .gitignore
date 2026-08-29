@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Environment
+.env
+.venv
+swis_venv/
+env/
+venv/
+ENV/
+
+# Database & Media
+*.sqlite3
+media/
+db.sqlite3
+
+# Logs & OS
+*.log
+.DS_Store
+.vscode/
+.idea/
